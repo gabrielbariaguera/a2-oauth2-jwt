@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Slides A2 — Tema 2: OAuth2 e JWT na Prática | SocialConnect API</title>
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --bg-card: #1e293b;
+            --accent: #38bdf8;
+            --accent-green: #4ade80;
+            --accent-amber: #fbbf24;
+            --accent-red: #f87171;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: #334155;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+            color-adjust: exact !important;
+        }
+        @page {
+            size: A4 landscape;
+            margin: 0;
+        }
+        html, body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-dark) !important;
+            color: var(--text-main) !important;
+            line-height: 1.6;
+        }
+        .toolbar {
+            position: fixed;
+            top: 16px;
+            right: 24px;
+            z-index: 100;
+            display: flex;
+            gap: 10px;
+        }
+        .btn {
+            background: var(--accent);
+            color: #0f172a;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        .btn:hover { opacity: 0.9; }
+        .slide {
+            min-height: 100vh;
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 60px 48px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            border-bottom: 2px dashed var(--border);
+            background-color: var(--bg-dark) !important;
+            page-break-after: always;
+            break-after: page;
+        }
+        .slide-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+        .badge {
+            background: rgba(56, 189, 248, 0.15);
+            color: var(--accent);
+            border: 1px solid var(--accent);
+            padding: 4px 14px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        h1 { font-size: 3rem; line-height: 1.15; margin-bottom: 20px; color: #fff; }
+        h2 { font-size: 2.2rem; color: var(--accent); margin-bottom: 20px; }
+        h3 { font-size: 1.35rem; color: #fff; margin-bottom: 12px; }
+        p, li { font-size: 1.1rem; color: var(--text-main); margin-bottom: 10px; }
+        ul { margin-left: 24px; }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-top: 16px;
+        }
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-top: 16px;
+        }
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+        }
+        .card.green { border-left: 5px solid var(--accent-green); }
+        .card.amber { border-left: 5px solid var(--accent-amber); }
+        .card.red { border-left: 5px solid var(--accent-red); }
+        .card.blue { border-left: 5px solid var(--accent); }
+        pre {
+            background: #020617;
+            border: 1px solid var(--border);
+            padding: 16px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            font-size: 0.92rem;
+            color: #e2e8f0;
+            margin-top: 12px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 16px;
+            background: var(--bg-card);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        th, td {
+            padding: 14px 16px;
+            border: 1px solid var(--border);
+            text-align: left;
+            font-size: 1rem;
+        }
+        th { background: #0284c7; color: #fff; }
+        .footer-note {
+            margin-top: 32px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            display: flex;
+            justify-content: space-between;
+        }
+        @media print {
+            .toolbar { display: none !important; }
+            html, body {
+                background-color: #0f172a !important;
+                box-shadow: inset 0 0 0 10000px #0f172a !important;
+            }
+            .slide {
+                border-bottom: none !important;
+                max-width: 100% !important;
+                width: 100vw !important;
+                height: 100vh !important;
+                min-height: 100vh !important;
+                padding: 40px 48px !important;
+                background-color: #0f172a !important;
+                box-shadow: inset 0 0 0 10000px #0f172a !important;
+            }
+            .card {
+                background-color: #1e293b !important;
+                box-shadow: inset 0 0 0 10000px #1e293b !important;
+            }
+            pre {
+                background-color: #020617 !important;
+                box-shadow: inset 0 0 0 10000px #020617 !important;
+            }
+            th {
+                background-color: #0284c7 !important;
+                box-shadow: inset 0 0 0 10000px #0284c7 !important;
+            }
+            td {
+                background-color: #1e293b !important;
+                box-shadow: inset 0 0 0 10000px #1e293b !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="toolbar">
+    <button class="btn" onclick="window.print()">Salvar / Imprimir como PDF (slides.pdf)</button>
+</div>
+
+<!-- SLIDE 1: CAPA -->
+<section class="slide">
+    <div>
+        <span class="badge">Avaliação A2 • Seminários Técnicos • Tema 2 (Segurança)</span>
+        <h1 style="margin-top: 24px;">OAuth2 e JWT na Prática</h1>
+        <p style="font-size: 1.4rem; color: var(--accent); margin-bottom: 32px;">
+            Autenticação Stateless, Refresh Token Rotation, Revogação e Controle de Acesso com <code>@PreAuthorize</code> na SocialConnect API
+        </p>
+        <div class="grid-3">
+            <div class="card blue">
+                <h3>Stack Utilizada</h3>
+                <p>Java 21 • Spring Boot 4.1.1 • Spring Security 7 • OAuth2 Resource Server (Nimbus JWT)</p>
+            </div>
+            <div class="card green">
+                <h3>Contexto SocialConnect</h3>
+                <p>Proteção de dados sensíveis de Beneficiários (CPF, vulnerabilidade social) em conformidade com a LGPD.</p>
+            </div>
+            <div class="card amber">
+                <h3>Disciplina</h3>
+                <p>Tópicos Especiais em Sistemas para Internet III • Prof. James Campos • Fatec Jales</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- SLIDE 2: O PROBLEMA NA SOCIALCONNECT -->
+<section class="slide">
+    <div class="slide-header">
+        <span class="badge">Slide 2 • Motivação e Impacto Social</span>
+    </div>
+    <h2>Por que proteger a SocialConnect API?</h2>
+    <div class="grid-2">
+        <div class="card red">
+            <h3>Antes (API 100% Aberta)</h3>
+            <ul>
+                <li>Qualquer cliente anônimo listava CPFs, telefones e situações de vulnerabilidade (<code>GET /api/v1/beneficiarios</code>).</li>
+                <li>Qualquer requisição podia apagar registros críticos: <code>DELETE /api/v1/beneficiarios/{id}</code>.</li>
+                <li>Violação direta da <strong>LGPD (Lei 13.709/2018)</strong> e do <strong>OWASP API Top 10 (API2 & API5)</strong>.</li>
+            </ul>
+        </div>
+        <div class="card green">
+            <h3>Agora (OAuth2 Resource Server + RBAC)</h3>
+            <ul>
+                <li>Autenticação obrigatória via <strong>Bearer JWT</strong> assinado com HMAC-SHA256.</li>
+                <li>Segregação de funções com <code>@PreAuthorize</code>:
+                    <ul>
+                        <li><strong>VOLUNTARIO:</strong> Cadastra e consulta famílias.</li>
+                        <li><strong>COORDENADOR:</strong> Atualiza cadastros (<code>PUT/PATCH</code>).</li>
+                        <li><strong>ADMIN:</strong> Único autorizado a excluir (<code>DELETE</code>).</li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<!-- SLIDE 3: OAUTH2 E ANATOMIA DO JWT -->
+<section class="slide">
+    <div class="slide-header">
+        <span class="badge">Slide 3 • Fundamentos Conceituais</span>
+    </div>
+    <h2>OAuth 2.0 vs. JWT (RFC 7519)</h2>
+    <p><strong>OAuth 2.0</strong> é o protocolo de autorização; <strong>JWT</strong> é o formato de token autocontido e assinado digitalmente.</p>
+    <div class="grid-3">
+        <div class="card red">
+            <h3>1. Header (Cabeçalho)</h3>
+            <pre>{
+  "alg": "HS256",
+  "typ": "JWT"
+}</pre>
+            <p style="margin-top:10px; font-size:0.95rem;">Define o algoritmo de assinatura criptográfica.</p>
+        </div>
+        <div class="card amber">
+            <h3>2. Payload (Claims)</h3>
+            <pre>{
+  "iss": "https://socialconnect.api",
+  "sub": "admin@socialconnect.org",
+  "roles": ["ADMIN"],
+  "exp": 1763938500
+}</pre>
+            <p style="margin-top:10px; font-size:0.95rem;"><strong>Atenção:</strong> Base64URL não é criptografia! Nunca guarde senhas no payload.</p>
+        </div>
+        <div class="card green">
+            <h3>3. Signature (Assinatura)</h3>
+            <pre>HMACSHA256(
+  base64Url(Header) + "." +
+  base64Url(Payload),
+  JWT_SECRET_KEY
+)</pre>
+            <p style="margin-top:10px; font-size:0.95rem;">Garante integridade: se alguém alterar a role no payload, a assinatura falha!</p>
+        </div>
+    </div>
+</section>
+
+<!-- SLIDE 4: ACCESS TOKEN VS REFRESH TOKEN -->
+<section class="slide">
+    <div class="slide-header">
+        <span class="badge">Slide 4 • Fluxo de Tokens</span>
+    </div>
+    <h2>Access Token vs. Refresh Token</h2>
+    <p>Como conciliar performance <em>stateless</em> com a capacidade de revogar acessos rapidamente?</p>
+    <table>
+        <thead>
+            <tr>
+                <th>Critério</th>
+                <th>Access Token (JWT)</th>
+                <th>Refresh Token (Opaco + Banco)</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Duração (TTL)</strong></td>
+                <td>Curta: <strong>15 minutos (900s)</strong></td>
+                <td>Longa: <strong>7 dias (604.800s)</strong></td>
+            </tr>
+            <tr>
+                <td><strong>Estado</strong></td>
+                <td><strong>Stateless</strong> (validado em memória pela assinatura)</td>
+                <td><strong>Stateful</strong> (persistido na tabela <code>refresh_tokens</code>)</td>
+            </tr>
+            <tr>
+                <td><strong>Onde é usado?</strong></td>
+                <td>Header <code>Authorization: Bearer &lt;jwt&gt;</code> nas rotas da API</td>
+                <td>Apenas em <code>POST /api/v1/auth/refresh</code> e <code>/logout</code></td>
+            </tr>
+            <tr>
+                <td><strong>Revogação</strong></td>
+                <td>Expira rapidamente sozinho (ou via Denylist Redis por <code>jti</code>)</td>
+                <td>Imediata no banco (<code>revogado = true</code> + Rotação)</td>
+            </tr>
+        </tbody>
+    </table>
+</section>
+
+<!-- SLIDE 5: ROTAÇÃO E REVOGAÇÃO DE TOKENS -->
+<section class="slide">
+    <div class="slide-header">
+        <span class="badge">Slide 5 • Segurança Avançada (RFC 9700)</span>
+    </div>
+    <h2>Refresh Token Rotation & Detecção de Replay</h2>
+    <div class="grid-2">
+        <div class="card blue">
+            <h3>Como funciona a Rotação?</h3>
+            <ol style="margin-left: 20px;">
+                <li>O cliente envia <code>RefreshToken_1</code> para <code>/api/v1/auth/refresh</code>.</li>
+                <li>O servidor marca <code>RefreshToken_1</code> como <code>revogado = true</code>.</li>
+                <li>O servidor emite um novo JWT + <code>RefreshToken_2</code>.</li>
+            </ol>
+        </div>
+        <div class="card red">
+            <h3>O que acontece se o Token for Roubado?</h3>
+            <p>Se um invasor tentar reutilizar o <code>RefreshToken_1</code> (que já foi rotacionado):</p>
+            <pre>if (tokenAtual.isRevogado()) {
+    // Alerta de Replay Attack!
+    refreshTokenRepository
+        .revogarTodosDoUsuario(usuario);
+    throw new RefreshTokenInvalidoException(...);
+}</pre>
+            <p style="margin-top:8px;">Todas as sessões do usuário são encerradas imediatamente!</p>
+        </div>
+    </div>
+</section>
+
+<!-- SLIDE 6: ARMAZENAMENTO SEGURO NO FRONT-END -->
+<section class="slide">
+    <div class="slide-header">
+        <span class="badge">Slide 6 • Arquitetura Front-end & Back-end</span>
+    </div>
+    <h2>Onde armazenar os Tokens com segurança?</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Local de Armazenamento</th>
+                <th>Risco de XSS</th>
+                <th>Risco de CSRF</th>
+                <th>Recomendação para a SocialConnect</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>localStorage</code> / <code>sessionStorage</code></td>
+                <td style="color: var(--accent-red); font-weight: bold;">ALTO (qualquer script lê)</td>
+                <td>Baixo</td>
+                <td>❌ Evitar para Refresh Tokens em produção</td>
+            </tr>
+            <tr>
+                <td><strong>Memória (Variável/Context React)</strong></td>
+                <td style="color: var(--accent-green); font-weight: bold;">Baixo</td>
+                <td>Baixo</td>
+                <td>✅ Ideal para o <strong>Access Token</strong> (15 min)</td>
+            </tr>
+            <tr>
+                <td><strong>Cookie <code>HttpOnly; Secure; SameSite=Strict</code></strong></td>
+                <td style="color: var(--accent-green); font-weight: bold;">Imune a leitura via JS</td>
+                <td>Mitigado com <code>SameSite</code></td>
+                <td>✅ Padrão Ouro para o <strong>Refresh Token</strong> (7 dias)</td>
+            </tr>
+        </tbody>
+    </table>
+</section>
+
+<!-- SLIDE 7: IMPLEMENTAÇÃO SPRING SECURITY & @PREAUTHORIZE -->
+<section class="slide">
+    <div class="slide-header">
+        <span class="badge">Slide 7 • Código do Mini-Laboratório</span>
+    </div>
+    <h2>Proteção de Endpoints com <code>@PreAuthorize</code></h2>
+    <div class="grid-2">
+        <div class="card blue">
+            <h3>BeneficiarioController.java</h3>
+            <pre>@GetMapping
+@PreAuthorize("hasAnyRole('ADMIN','COORDENADOR','VOLUNTARIO')")
+public ResponseEntity&lt;Page&lt;BeneficiarioResponseDTO&gt;&gt; listar(...)
+
+@PutMapping("/{idBeneficiario}")
+@PreAuthorize("hasAnyRole('ADMIN','COORDENADOR')")
+public ResponseEntity&lt;BeneficiarioResponseDTO&gt; atualizar(...)
+
+@DeleteMapping("/{idBeneficiario}")
+@PreAuthorize("hasRole('ADMIN')")
+public ResponseEntity&lt;Void&gt; deletar(@PathVariable Long id)</pre>
+        </div>
+        <div class="card green">
+            <h3>Respostas Padronizadas (Problem Details RFC 7807)</h3>
+            <ul>
+                <li><strong>Sem Token / Expirado:</strong> <code>401 Unauthorized</code> (<code>https://socialconnect.api/errors/nao-autenticado</code>)</li>
+                <li><strong>Role Insuficiente:</strong> <code>403 Forbidden</code> (<code>https://socialconnect.api/errors/acesso-negado</code>)</li>
+                <li><strong>Autorizado (ADMIN):</strong> <code>204 No Content</code></li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<!-- SLIDE 8: DEMONSTRAÇÃO AO VIVO E DEBATE -->
+<section class="slide">
+    <div class="slide-header">
+        <span class="badge">Slide 8 • Mini-Laboratório & Debate Técnico</span>
+    </div>
+    <h2>Demonstração Prática & Perguntas para Debate</h2>
+    <div class="grid-2">
+        <div class="card green">
+            <h3>Roteiro da Demo Ao Vivo (Swagger / Postman)</h3>
+            <ol style="margin-left: 20px;">
+                <li>Chamar <code>GET /api/v1/beneficiarios</code> sem token ➔ <strong>401</strong></li>
+                <li>Login como <code>VOLUNTARIO</code> ➔ Receber JWT + Refresh Token</li>
+                <li>Cadastrar Beneficiário com token de Voluntário ➔ <strong>201 Created</strong></li>
+                <li>Tentar <code>DELETE /api/v1/beneficiarios/1</code> como Voluntário ➔ <strong>403 Forbidden</strong></li>
+                <li>Login como <code>ADMIN</code> e executar <code>DELETE</code> ➔ <strong>204 No Content</strong></li>
+                <li>Rotacionar Refresh Token e testar detecção de Replay ➔ <strong>401</strong></li>
+            </ol>
+        </div>
+        <div class="card amber">
+            <h3>Perguntas Provocativas para a Turma</h3>
+            <ul>
+                <li><em>"Por que não devemos guardar dados sensíveis no payload do JWT se ele é assinado?"</em></li>
+                <li><em>"Qual o trade-off entre JWT Stateless puro e Sessões no Servidor / Redis Denylist?"</em></li>
+                <li><em>"Quando migrar de chave simétrica (HS256) para chave assimétrica (RS256)?"</em></li>
+            </ul>
+        </div>
+    </div>
+    <div class="footer-note">
+        <span>Repositório: minilab-a2 (Tema 2: OAuth2 e JWT na Prática)</span>
+        <span>SocialConnect API • 2026-2</span>
+    </div>
+</section>
+
+</body>
+</html>

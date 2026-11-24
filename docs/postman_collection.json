@@ -1,0 +1,134 @@
+{
+  "info": {
+    "name": "SocialConnect API - A2 Tema 2 (OAuth2 e JWT na Prática)",
+    "description": "Coleção do Mini-Laboratório de OAuth2 e JWT na Prática: Login, Refresh Token Rotation, Logout, Perfil (/me) e RBAC com @PreAuthorize em Beneficiários.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Login como VOLUNTARIO (200 OK)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": {
+          "raw": "http://localhost:8080/api/v1/auth/login",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["api", "v1", "auth", "login"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"voluntario@socialconnect.org\",\n  \"senha\": \"Volunt@123\"\n}"
+        }
+      }
+    },
+    {
+      "name": "2. Login como ADMIN (200 OK)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": {
+          "raw": "http://localhost:8080/api/v1/auth/login",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["api", "v1", "auth", "login"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"admin@socialconnect.org\",\n  \"senha\": \"Admin@123\"\n}"
+        }
+      }
+    },
+    {
+      "name": "3. Consultar Perfil Autenticado - GET /api/v1/auth/me",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+        "url": {
+          "raw": "http://localhost:8080/api/v1/auth/me",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["api", "v1", "auth", "me"]
+        }
+      }
+    },
+    {
+      "name": "4. Cadastrar Beneficiário (ADMIN, COORDENADOR ou VOLUNTARIO)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "http://localhost:8080/api/v1/beneficiarios",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["api", "v1", "beneficiarios"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nome\": \"Maria da Silva\",\n  \"cpf\": \"52998224725\",\n  \"telefone\": \"17999990000\",\n  \"endereco\": \"Rua das Flores, 123\",\n  \"situacaoVulnerabilidade\": \"Família em vulnerabilidade alimentar\"\n}"
+        }
+      }
+    },
+    {
+      "name": "5. Excluir Beneficiário - DELETE (Apenas ADMIN -> 204 | Outros -> 403)",
+      "request": {
+        "method": "DELETE",
+        "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+        "url": {
+          "raw": "http://localhost:8080/api/v1/beneficiarios/1",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["api", "v1", "beneficiarios", "1"]
+        }
+      }
+    },
+    {
+      "name": "6. Renovar Token - POST /api/v1/auth/refresh (Refresh Token Rotation)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": {
+          "raw": "http://localhost:8080/api/v1/auth/refresh",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["api", "v1", "auth", "refresh"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+        }
+      }
+    },
+    {
+      "name": "7. Revogar Token (Logout) - POST /api/v1/auth/logout",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": {
+          "raw": "http://localhost:8080/api/v1/auth/logout",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["api", "v1", "auth", "logout"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+        }
+      }
+    }
+  ],
+  "variable": [
+    { "key": "accessToken", "value": "" },
+    { "key": "refreshToken", "value": "" }
+  ]
+}
