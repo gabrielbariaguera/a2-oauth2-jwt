@@ -62,7 +62,7 @@
             display: flex;
             flex-direction: column;
             justify-content: center;
-            border-bottom: 2px dashed var(--border);
+            border-bottom: 2px solid var(--border);
             background-color: var(--bg-dark) !important;
             page-break-after: always;
             break-after: page;
@@ -74,7 +74,7 @@
             margin-bottom: 24px;
         }
         .badge {
-            background: rgba(56, 189, 248, 0.15);
+            background: #132f4c;
             color: var(--accent);
             border: 1px solid var(--accent);
             padding: 4px 14px;
@@ -106,11 +106,21 @@
             border: 1px solid var(--border);
             border-radius: 12px;
             padding: 24px;
+            position: relative;
+            overflow: hidden;
         }
-        .card.green { border-left: 5px solid var(--accent-green); }
-        .card.amber { border-left: 5px solid var(--accent-amber); }
-        .card.red { border-left: 5px solid var(--accent-red); }
-        .card.blue { border-left: 5px solid var(--accent); }
+        .card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            width: 5px;
+        }
+        .card.green::before { background: var(--accent-green); }
+        .card.amber::before { background: var(--accent-amber); }
+        .card.red::before { background: var(--accent-red); }
+        .card.blue::before { background: var(--accent); }
         pre {
             background: #020617;
             border: 1px solid var(--border);
@@ -149,22 +159,42 @@
             html, body {
                 background: #0f172a !important;
                 background-color: #0f172a !important;
+                margin: 0 !important;
+                padding: 0 !important;
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
             }
             .slide {
                 border-bottom: none !important;
-                max-width: 100% !important;
-                width: 100% !important;
-                height: 100vh !important;
-                min-height: 100vh !important;
-                padding: 40px 48px !important;
+                max-width: none !important;
+                width: 297mm !important;
+                height: 210mm !important;
+                min-height: 210mm !important;
+                margin: 0 !important;
+                padding: 20mm 22mm !important;
                 background: #0f172a !important;
                 background-color: #0f172a !important;
+                page-break-after: always !important;
+                break-after: page !important;
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+                overflow: hidden !important;
+            }
+            .slide:last-of-type {
+                page-break-after: auto !important;
+                break-after: auto !important;
             }
             .card {
                 background: #1e293b !important;
                 background-color: #1e293b !important;
+                border: 1px solid #334155 !important;
+            }
+            .card.green::before { background: #4ade80 !important; }
+            .card.amber::before { background: #fbbf24 !important; }
+            .card.red::before { background: #f87171 !important; }
+            .card.blue::before { background: #38bdf8 !important; }
+            table {
+                border-radius: 0 !important;
             }
             pre {
                 background: #020617 !important;
@@ -182,10 +212,6 @@
     </style>
 </head>
 <body>
-
-<div class="toolbar">
-    <button class="btn" onclick="window.print()">Salvar / Imprimir como PDF (slides.pdf)</button>
-</div>
 
 <!-- SLIDE 1: CAPA -->
 <section class="slide">
