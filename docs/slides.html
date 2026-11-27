@@ -449,10 +449,10 @@ public ResponseEntity&lt;Void&gt; deletar(@PathVariable Long id)</pre>
 <!-- SLIDE 8: DEMONSTRAÇÃO AO VIVO E DEBATE -->
 <section class="slide">
     <div class="slide-header">
-        <span class="badge">Slide 8 • Mini-Laboratório & Debate Técnico</span>
+        <span class="badge">Slide 8 • Mini-Laboratório</span>
     </div>
-    <h2>Demonstração Prática & Perguntas para Debate</h2>
-    <div class="grid-2">
+    <h2>Demonstração Prática</h2>
+    <div>
         <div class="card green">
             <h3>Roteiro da Demo Ao Vivo (Swagger / Postman)</h3>
             <ol style="margin-left: 20px;">
@@ -463,14 +463,6 @@ public ResponseEntity&lt;Void&gt; deletar(@PathVariable Long id)</pre>
                 <li>Login como <code>ADMIN</code> e executar <code>DELETE</code> ➔ <strong>204 No Content</strong></li>
                 <li>Rotacionar Refresh Token e testar detecção de Replay ➔ <strong>401</strong></li>
             </ol>
-        </div>
-        <div class="card amber">
-            <h3>Perguntas Provocativas para a Turma</h3>
-            <ul>
-                <li><em>"Por que não devemos guardar dados sensíveis no payload do JWT se ele é assinado?"</em></li>
-                <li><em>"Qual o trade-off entre JWT Stateless puro e Sessões no Servidor / Redis Denylist?"</em></li>
-                <li><em>"Quando migrar de chave simétrica (HS256) para chave assimétrica (RS256)?"</em></li>
-            </ul>
         </div>
     </div>
     <div class="footer-note">
